@@ -96,6 +96,22 @@ body{min-height:100vh;display:grid;place-items:center;margin:0;padding:24px}
           }
           if(waiting.length&&typeof render==='function')render();
         });
+        const waitingBadge=document.createElement('div');
+        waitingBadge.id='waitingBallBadge';
+        waitingBadge.setAttribute('aria-live','polite');
+        waitingBadge.style.cssText='position:absolute;left:50%;bottom:18px;transform:translateX(-50%);min-width:28px;height:28px;padding:0 8px;display:flex;align-items:center;justify-content:center;border:2px solid #10131c;border-radius:14px;background:#83d8ca;color:#10131c;font-size:13px;font-weight:900;line-height:1;pointer-events:none;box-shadow:0 3px 10px #0008;z-index:5';
+        canvas.parentElement.style.position='relative';
+        canvas.parentElement.append(waitingBadge);
+        const updateWaitingBadge=()=>{
+          waitingBadge.textContent=balls.filter(ball=>!ball.launched).length;
+          waitingBadge.title=waitingBadge.textContent+' ball'+(waitingBadge.textContent==='1'?'':'s')+' available to shoot';
+        };
+        const badgeFrame=()=>{
+          updateWaitingBadge();
+          requestAnimationFrame(badgeFrame);
+        };
+        updateWaitingBadge();
+        badgeFrame();
         canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
         canvas.addEventListener('click',event=>{
           if(event.button!==0)return;
@@ -117,7 +133,7 @@ body{min-height:100vh;display:grid;place-items:center;margin:0;padding:24px}
             return;
           }
           if(event.code==='Space'&&(document.activeElement===canvas||inCanvas(event))){
-            event.preventDefault();
+            event.preventEvent();
             event.stopImmediatePropagation();
             shootButton.click();
           }
