@@ -64,7 +64,7 @@ body{min-height:100vh;display:grid;place-items:center;margin:0;padding:24px}
         safeWrite(modeKey,readModeFromButton());
         modeButton.addEventListener('click',()=>safeWrite(modeKey,readModeFromButton()));
         const style=document.createElement('style');
-        style.textContent='.hide-game-toasts .toast{display:none!important}';
+        style.textContent='.hide-game-toasts .toast{display:none!important}.rapid-shoot{background:#1769d2!important;border-color:#4b9aff!important;color:#fff!important;font-weight:800!important}.rapid-shoot:hover{background:#2380f4!important}';
         document.head.append(style);
         const readHideDialogue=()=>{try{return localStorage.getItem(dialogueKey)==='true'}catch(_){return false}};
         const applyHideDialogue=hidden=>{
@@ -79,6 +79,23 @@ body{min-height:100vh;display:grid;place-items:center;margin:0;padding:24px}
         });
         const isFormControl=target=>target instanceof HTMLElement&&(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(target.tagName)||target.isContentEditable);
         const inCanvas=event=>event.target===canvas||canvas.contains(event.target);
+        const rapidButton=document.createElement('button');
+        rapidButton.type='button';
+        rapidButton.id='rapidShootBtn';
+        rapidButton.className='primary rapid-shoot';
+        rapidButton.textContent='Rapid';
+        rapidButton.setAttribute('aria-label','Rapid fire: launch all waiting balls at twice their normal speed');
+        shootButton.insertAdjacentElement('afterend',rapidButton);
+        rapidButton.addEventListener('click',()=>{
+          const waiting=balls.filter(ball=>!ball.launched);
+          for(const ball of waiting){
+            if(launchBall(ball)){
+              ball.vx*=2;
+              ball.vy*=2;
+            }
+          }
+          if(waiting.length&&typeof render==='function')render();
+        });
         canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
         canvas.addEventListener('click',event=>{
           if(event.button!==0)return;
